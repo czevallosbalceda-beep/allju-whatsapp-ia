@@ -1,0 +1,31 @@
+{
+  "_fuente": "Respuestas guardadas WhatsApp v5.1 (23-nov-2026) y web allju.pe (5-dic-2026). Editar aquí y reiniciar el bot.",
+  "transferencia_como_yape": false,
+  "_transferencia": "Regla de Carlo (23-nov, reconfirmada 5-dic): tarjeta, link y transferencia pagan precio web. Precio bajo y 4% solo Yape, Plin y efectivo contra entrega.",
+  "envio_gratis_desde": 99,
+  "regalo_a_eleccion_desde": 250,
+  "marcas_4_por_ciento": ["Trovet", "Canbo", "Gran Plus", "Ducca"],
+  "marcas_sin_descuento": ["Hill's", "Brit"],
+  "alias_marcas": {
+    "Hill's": ["hills", "hill s", "science diet", "prescription diet"],
+    "Brit": ["brit"],
+    "Trovet": ["trovet"],
+    "Canbo": ["canbo"],
+    "Gran Plus": ["gran plus", "granplus"],
+    "Ducca": ["ducca"],
+    "Mio Cane": ["mio cane"],
+    "Mio Gatto": ["mio gatto"],
+    "Monge": ["monge"],
+    "Amanova": ["amanova"]
+  },
+  "precios_especiales": [
+    {"nombre": "Brit Premium Sensitive 15 kg", "contiene": ["brit premium", "sensitive", "15 kg"], "yape": 260, "tarjeta": 277},
+    {"nombre": "Mio Cane Premium Adulto 15 kg", "contiene": ["mio cane premium adulto", "15 kg"], "yape": 160, "tarjeta": 167},
+    {"nombre": "Mio Cane Super Premium Piel Sensible 15 kg", "contiene": ["mio cane", "piel sensible", "15 kg"], "yape": 215, "tarjeta": 221},
+    {"nombre": "Mio Cane Super Premium Senior 15 kg", "contiene": ["mio cane", "senior", "15 kg"], "yape": 197, "tarjeta": 204},
+    {"nombre": "Mio Gatto Esterilizados 7 kg", "contiene": ["mio gatto", "esteriliz", "7 kg"], "yape": 133.5, "tarjeta": 139.5}
+  ],
+  "promos": [
+    {"nombre": "Ducca 1-7 dic", "marca": "Ducca", "desde": "2026-12-01", "hasta": "2026-12-07", "regalo": "1 Monge Fruit de regalo"}
+  ]
+}

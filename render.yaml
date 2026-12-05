@@ -1,0 +1,33 @@
+# Render: New > Blueprint > este repositorio. Las claves se pegan en el panel de Render, nunca aquí.
+services:
+  - type: web
+    name: allju-whatsapp-ia
+    runtime: docker
+    plan: starter
+    region: oregon
+    healthCheckPath: /salud
+    disk:
+      name: datos
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: CLAUDE_MODEL
+        value: claude-haiku-5-5
+      - key: CLAUDE_EFFORT
+        value: low
+      - key: WHATSAPP_PROVEEDOR
+        value: 360dialog
+      - key: MODO_PRUEBA
+        value: "1"
+      - key: ALLJU_DB
+        value: /data/allju_bot.sqlite3
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WEBHOOK_SECRETO
+        generateValue: true
+      - key: PANEL_CLAVE
+        generateValue: true
+      - key: NUMEROS_DE_PRUEBA
+        sync: false
