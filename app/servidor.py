@@ -26,6 +26,13 @@ VERIFY_TOKEN = os.getenv("WHATSAPP_VERIFY_TOKEN", "")
 PANEL_CLAVE = os.getenv("PANEL_CLAVE", "")
 COMANDO_REACTIVAR = "#ia"  # Milly lo escribe en el chat desde la app para devolverle el chat al asistente
 basic = HTTPBasic()
+ESTADO_WEBHOOK = "sin intentar"
+
+
+@app.on_event("startup")
+def _registrar_webhook():
+    global ESTADO_WEBHOOK
+    ESTADO_WEBHOOK = whatsapp.registrar_webhook_360dialog(os.getenv("RENDER_EXTERNAL_URL", ""))
 
 
 @app.get("/webhook")
@@ -98,4 +105,6 @@ def reactivar(tel: str = Form(...)):
 
 @app.get("/salud")
 def salud():
-    return {"ok": True, "modo_prueba": whatsapp.MODO_PRUEBA, "modelo": bot.MODELO}
+    return {"ok": True, "modo_prueba": whatsapp.MODO_PRUEBA, "modelo": bot.MODELO,
+            "proveedor": whatsapp.PROVEEDOR, "webhook_360dialog": ESTADO_WEBHOOK,
+            "numeros_de_prueba": len(whatsapp.LISTA_BLANCA)}

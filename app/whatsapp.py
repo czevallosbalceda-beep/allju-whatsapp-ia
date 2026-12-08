@@ -100,3 +100,27 @@ def leer_eventos(payload: dict):
                 # Coexistencia: Milly respondió desde la app WhatsApp Business.
                 for m in valor.get("message_echoes", []):
                     yield "eco_persona", m.get("to"), m.get("id"), (m.get("text") or {}).get("body", "")
+
+
+def registrar_webhook_360dialog(url_publica: str) -> str:
+    """Registra en 360dialog la URL del webhook con el secreto, sin que nadie tenga que copiarlo a mano.
+
+    Se llama al arrancar el servidor. Devuelve un texto de estado (sin secretos) para /salud.
+    """
+    if PROVEEDOR != "360dialog":
+        return "no aplica (proveedor meta)"
+    if not (TOKEN and WEBHOOK_SECRETO and url_publica):
+        faltan = [n for n, v in (("WHATSAPP_TOKEN", TOKEN), ("WEBHOOK_SECRETO", WEBHOOK_SECRETO),
+                                 ("RENDER_EXTERNAL_URL", url_publica)) if not v]
+        return "pendiente: falta " + ", ".join(faltan)
+    url = f"{url_publica.rstrip('/')}/webhook?s={WEBHOOK_SECRETO}"
+    try:
+        r = httpx.post(f"{D360}/v1/configs/webhook", timeout=20, headers={"D360-API-KEY": TOKEN}, json={"url": url})
+    except httpx.HTTPError as e:
+        log.error("No se pudo registrar el webhook en 360dialog: %s", e)
+        return "error de conexión con 360dialog"
+    if r.status_code >= 400:
+        log.error("360dialog rechazó el webhook: %s %s", r.status_code, r.text[:300])
+        return f"error {r.status_code} de 360dialog"
+    log.info("Webhook registrado en 360dialog")
+    return "registrado"

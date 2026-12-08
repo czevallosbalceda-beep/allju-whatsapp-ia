@@ -37,7 +37,7 @@ Modelo: Claude Haiku 5.5. Proveedor de WhatsApp: 360dialog en coexistencia (la A
 1. Carlo: cuenta en console.anthropic.com, US$ 10 de crédito, límite mensual US$ 20, clave "whatsapp-allju".
 2. Carlo: cuenta en render.com; repositorio privado en GitHub con esta carpeta; New > Blueprint; pegar `ANTHROPIC_API_KEY` y `NUMEROS_DE_PRUEBA`.
 3. Carlo y Milly: 360dialog plan Regular, "Connect WhatsApp Business App", QR desde la app de Milly; pegar la API key en Render como `WHATSAPP_TOKEN`. Se apagan listas de difusión y WhatsApp para Windows.
-4. Claude: registrar el webhook en 360dialog (`POST https://waba-v2.360dialog.io/v1/configs/webhook` con `{"url": "https://<servicio>.onrender.com/webhook?s=<WEBHOOK_SECRETO>"}`), una semana en `MODO_PRUEBA=1`, luego `MODO_PRUEBA=0` con el OK de Carlo.
+4. Automático: al guardar `WHATSAPP_TOKEN` en Render, el servicio se reinicia y registra solo su webhook en 360dialog con el secreto (nadie lo copia a mano). `/salud` muestra `"webhook_360dialog": "registrado"`. Luego una semana en `MODO_PRUEBA=1` y `MODO_PRUEBA=0` con el OK de Carlo.
 
 Costo estimado: 360dialog €49 + Render ~US$ 7-8 + Claude US$ 5-10 al mes; las respuestas a clientes dentro de 24 h no pagan a Meta.
 
