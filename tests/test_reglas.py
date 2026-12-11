@@ -13,9 +13,10 @@ def test_ducca_4_por_ciento_fuera_de_promo():
     assert p.precio_bajo == Decimal("153.6") and p.precio_web == 160
 
 
-def test_ducca_promo_regalo_sin_4():
+def test_sin_promos_propias_sin_hoja():
+    # Las promos solo vienen de la hoja «Promociones vigentes»; sin hoja, rigen las reglas base.
     p = precio_producto("Ducca Super Premium Adulto 3 kg", Decimal("60"), hoy=date(2026, 12, 5))
-    assert p.precio_bajo == 60 and p.regalo
+    assert p.precio_bajo == Decimal("57.6") and p.promo is None
 
 
 def test_canbo_y_trovet_redondeo():

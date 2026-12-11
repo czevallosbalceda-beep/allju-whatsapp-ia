@@ -42,6 +42,7 @@ def _ficha(p: dict) -> dict:
         "precio_antes": f"{regular:.2f}" if regular > web else None,
         "regla_de_precio": precio.regla,
         "regalo_promo": precio.regalo,
+        "promo_vigente": precio.promo,
         "disponibilidad": (p.get("stock_availability") or {}).get("text") or
                           ("Disponible" if p.get("is_in_stock") else "Agotado"),
         "hay_stock": bool(p.get("is_in_stock")),

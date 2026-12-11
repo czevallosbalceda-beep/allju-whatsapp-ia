@@ -25,7 +25,6 @@
     {"nombre": "Mio Cane Super Premium Senior 15 kg", "contiene": ["mio cane", "senior", "15 kg"], "yape": 197, "tarjeta": 204},
     {"nombre": "Mio Gatto Esterilizados 7 kg", "contiene": ["mio gatto", "esteriliz", "7 kg"], "yape": 133.5, "tarjeta": 139.5}
   ],
-  "promos": [
-    {"nombre": "Ducca 1-7 dic", "marca": "Ducca", "desde": "2026-12-01", "hasta": "2026-12-07", "regalo": "1 Monge Fruit de regalo"}
-  ]
+  "_promos": "Las promociones salen de la hoja «Allju – Promociones vigentes» (PROMOS_CSV_URL). No se cargan aquí.",
+  "promos": []
 }
