@@ -58,6 +58,7 @@ class Precio:
     precio_bajo: Decimal         # con Yape, Plin o efectivo
     regla: str                   # explicación corta, para la IA y para auditoría
     regalo: str | None = None
+    promo: str | None = None     # promo de la hoja «Promociones vigentes», texto para la IA
 
     @property
     def dos_precios(self) -> bool:
@@ -65,9 +66,27 @@ class Precio:
 
 
 def precio_producto(nombre: str, precio_web: Decimal, categorias: list[str] | None = None,
-                    hoy: date | None = None) -> Precio:
+                    hoy: date | None = None, ahora=None) -> Precio:
     hoy = hoy or date.today()
     n = _norm(nombre)
+    # 0) Hoja «Promociones vigentes»: fuente única de precios promocionales.
+    from . import promos
+    p = promos.promo_para(nombre, ahora=ahora)
+    if p:
+        texto = (f"Promo {p.codigo or ''} hasta {p.hasta:%d/%m %H:%M}: S/ {p.precio_promo:.2f}"
+                 f" ({p.condicion}; {p.medio_pago}). {p.notas}").strip()
+        if p.precio_por_unidad:
+            bajo = p.precio_promo
+            web = precio_web if p.solo_pago_bajo else p.precio_promo
+            return Precio(web, bajo, f"promo de la hoja ({p.codigo})", promo=texto)
+        # Packs (6+1, etc.): el precio unitario no cambia; la IA explica la condición tal cual.
+        base = _precio_sin_hoja(n, nombre, precio_web, categorias, hoy)
+        base.promo = texto
+        return base
+    return _precio_sin_hoja(n, nombre, precio_web, categorias, hoy)
+
+
+def _precio_sin_hoja(n, nombre, precio_web, categorias, hoy) -> Precio:
     # 1) Precios Yape propios (Mio Cane, Mio Gatto, Brit Premium Sensitive 15 kg).
     for esp in REGLAS["precios_especiales"]:
         if all(_norm(k) in n for k in esp["contiene"]):
@@ -106,6 +125,8 @@ def cotizar(items: list[dict], medio_pago: str, hoy: date | None = None) -> dict
         subtotal_web += p.precio_web * cant
         if p.regalo:
             regalos.append(p.regalo)
+        if p.promo:
+            regalos.append(p.promo)
     minimo = Decimal(str(REGLAS["envio_gratis_desde"]))
     regalo_250 = subtotal_web >= Decimal(str(REGLAS["regalo_a_eleccion_desde"]))
     return {
