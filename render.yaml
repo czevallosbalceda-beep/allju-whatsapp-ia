@@ -1,26 +1,23 @@
 # Render: New > Blueprint > este repositorio. Las claves se pegan en el panel de Render, nunca aquí.
+# Plan gratis: sin disco (la memoria de chats se borra si Render reinicia) y se mantiene despierto solo.
 services:
   - type: web
     name: allju-whatsapp-ia
     runtime: docker
-    plan: starter
+    plan: free
     region: oregon
     healthCheckPath: /salud
-    disk:
-      name: datos
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: CLAUDE_MODEL
         value: claude-haiku-5-5
       - key: CLAUDE_EFFORT
         value: low
       - key: WHATSAPP_PROVEEDOR
-        value: 360dialog
+        value: ycloud
       - key: MODO_PRUEBA
         value: "1"
       - key: ALLJU_DB
-        value: /data/allju_bot.sqlite3
+        value: /tmp/allju_bot.sqlite3
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: WHATSAPP_TOKEN
@@ -30,4 +27,8 @@ services:
       - key: PANEL_CLAVE
         generateValue: true
       - key: NUMEROS_DE_PRUEBA
+        sync: false
+      - key: PROMOS_CSV_URL
+        sync: false
+      - key: YCLOUD_FIRMA_SECRETO
         sync: false

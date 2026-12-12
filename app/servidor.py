@@ -4,6 +4,7 @@ Arranque:  uvicorn app.servidor:app --host 0.0.0.0 --port 8000
 """
 from __future__ import annotations
 
+import asyncio
 import html
 import logging
 import os
@@ -29,10 +30,28 @@ basic = HTTPBasic()
 ESTADO_WEBHOOK = "sin intentar"
 
 
+URL_PUBLICA = os.getenv("RENDER_EXTERNAL_URL", "")
+# Plan gratis de Render: el servicio se duerme tras 15 min sin visitas. Se visita a sí mismo cada 10 min.
+DESPIERTO_MIN = float(os.getenv("MANTENER_DESPIERTO_MIN", "10"))
+
+
+async def _mantener_despierto():
+    import httpx
+    while True:
+        await asyncio.sleep(DESPIERTO_MIN * 60)
+        try:
+            async with httpx.AsyncClient(timeout=20) as c:
+                await c.get(f"{URL_PUBLICA.rstrip('/')}/salud")
+        except Exception as e:  # no debe tumbar el servidor
+            log.warning("Auto-visita falló: %s", e)
+
+
 @app.on_event("startup")
-def _registrar_webhook():
+async def _arrancar():
     global ESTADO_WEBHOOK
-    ESTADO_WEBHOOK = whatsapp.registrar_webhook_360dialog(os.getenv("RENDER_EXTERNAL_URL", ""))
+    ESTADO_WEBHOOK = await asyncio.to_thread(whatsapp.registrar_webhook, URL_PUBLICA)
+    if URL_PUBLICA and DESPIERTO_MIN > 0:
+        asyncio.create_task(_mantener_despierto())
 
 
 @app.get("/webhook")
@@ -43,9 +62,9 @@ def verificar(request: Request):
     raise HTTPException(403)
 
 
-def _atender(tel: str, wamid: str, texto: str) -> None:
+def _atender(tel: str, wamid: str, texto: str, id_proveedor: str | None = None) -> None:
     try:
-        whatsapp.marcar_leido(wamid)
+        whatsapp.marcar_leido(wamid, id_proveedor)
         respuesta = bot.responder(tel, texto, convs)
         if respuesta:
             whatsapp.enviar_texto(tel, respuesta)
@@ -57,18 +76,21 @@ def _atender(tel: str, wamid: str, texto: str) -> None:
 @app.post("/webhook")
 async def recibir(request: Request, tareas: BackgroundTasks):
     cuerpo = await request.body()
-    if not whatsapp.firma_valida(cuerpo, request.headers.get("X-Hub-Signature-256"), request.query_params.get("s")):
+    if not whatsapp.firma_valida(cuerpo, request.headers.get("X-Hub-Signature-256"), request.query_params.get("s"),
+                                 request.headers.get("YCloud-Signature")):
         raise HTTPException(401)
-    for tipo, tel, wamid, texto in whatsapp.leer_eventos(await request.json()):
+    for tipo, tel, wamid, texto, id_prov in whatsapp.leer_eventos(await request.json()):
         if not tel or not wamid or convs.ya_visto(wamid):
             continue
         if tipo == "eco_persona":
+            if whatsapp.es_eco_de_la_ia(tel, texto):
+                continue  # es la propia respuesta de la IA, no Milly
             if texto.strip().lower() == COMANDO_REACTIVAR:
                 convs.reactivar(tel)
             else:
                 convs.pausar(tel)  # Milly tomó el chat: la IA se calla
             continue
-        tareas.add_task(_atender, tel, wamid, texto)
+        tareas.add_task(_atender, tel, wamid, texto, id_prov)
     return {"ok": True}  # Meta exige respuesta 200 rápida
 
 
@@ -106,5 +128,5 @@ def reactivar(tel: str = Form(...)):
 @app.get("/salud")
 def salud():
     return {"ok": True, "modo_prueba": whatsapp.MODO_PRUEBA, "modelo": bot.MODELO,
-            "proveedor": whatsapp.PROVEEDOR, "webhook_360dialog": ESTADO_WEBHOOK,
+            "proveedor": whatsapp.PROVEEDOR, "webhook": ESTADO_WEBHOOK,
             "numeros_de_prueba": len(whatsapp.LISTA_BLANCA)}
